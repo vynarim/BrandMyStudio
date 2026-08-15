@@ -2,6 +2,12 @@
 
 Version couverte : **0.2.0**. Chaque test porte un identifiant : en cas d'échec, citer `T-xx`.
 
+> **Version cochable** : [recette.html](recette.html) — mêmes tests, avec cases à cocher,
+> avancement conservé dans le navigateur et filtre sur le socle. En ligne :
+> https://vynarim.github.io/BrandMyStudio/recette.html
+>
+> Les deux fichiers portent le même contenu et doivent être modifiés **ensemble**.
+
 **Préparation.** Fermer VS Code, puis :
 
 ```powershell
@@ -46,19 +52,63 @@ Quatre familles de raisons :
 
 ## A — Activation et cycle de vie
 
+Dans toute cette section, « relancer VS Code » veut dire **fermer toutes les fenêtres** puis
+rouvrir l'application. Un `Developer: Reload Window` ne rejoue pas l'activation de la même façon.
+
 | # | Action | Attendu |
 |---|---|---|
 | ★ T-01 | Lancer VS Code **sans dossier ouvert** | L'onglet « Accueil » s'ouvre seul |
-| T-02 | Au premier lancement seulement | Une notification propose de neutraliser la page d'accueil native |
-| T-03 | Répondre « Garder », relancer VS Code | La notification **ne réapparaît pas** |
-| T-04 | Fermer la notification sans répondre (croix), relancer | Elle ne réapparaît pas non plus |
-| T-05 | Répondre « Neutraliser » | `workbench.startupEditor` passe à `none` dans les settings utilisateur |
-| ★ T-06 | Ouvrir un dossier, relancer VS Code | **Aucun** onglet Accueil ne s'ouvre (`onlyWhenNoFolder`) |
-| T-07 | `brandMyStudio.onlyWhenNoFolder` → `false`, relancer avec un dossier | L'onglet s'ouvre |
-| T-08 | `brandMyStudio.openOnStartup` → `false`, relancer sans dossier | Aucun onglet |
+| T-02 | Observer au tout premier lancement | Une notification propose de neutraliser la page d'accueil native |
+
+### T-03 · T-04 · T-05 — trois branches exclusives
+
+La notification n'est montrée **qu'une fois**. Le drapeau est posé quelle que soit la réponse, y
+compris si vous la fermez par la croix sans répondre. **Jouer une branche consomme les deux
+autres** : elles ne pourront plus être observées sans réinitialiser l'état.
+
+| # | Action | Attendu |
+|---|---|---|
+| T-03 | *Branche A* — répondre « Garder », relancer | La notification ne réapparaît pas |
+| T-04 | *Branche B* — fermer par la croix sans répondre, relancer | Elle ne réapparaît pas non plus |
+| T-05 | *Branche C* — répondre « Neutraliser » | `workbench.startupEditor` passe à `none` dans les settings utilisateur |
+
+> Si vous avez joué T-03 puis constaté en T-04 que la notification ne revient pas, **cela ne valide
+> que T-03** : le drapeau était déjà posé, la branche B n'a pas été exercée. Marquer T-04 et T-05
+> comme non joués plutôt que comme réussis.
+
+**Pour jouer une autre branche**, il faut repartir d'un état vierge. Le plus fiable est un hôte de
+développement isolé — ajouter dans `.vscode/launch.json` :
+
+```json
+"args": [
+  "--extensionDevelopmentPath=${workspaceFolder}",
+  "--user-data-dir=${workspaceFolder}/.vscode-dev-profile"
+]
+```
+
+Supprimer ensuite `.vscode-dev-profile/` remet tout à zéro. Sans cette isolation, l'hôte de
+développement et votre VS Code partagent le même `globalState`.
+
+### Ouverture au démarrage
+
+**Précondition commune à T-06, T-07 et T-08 : fermer l'onglet Accueil avant de quitter VS Code.**
+Le serializer le restaure indépendamment de `openOnStartup` et de `onlyWhenNoFolder` — un onglet
+laissé ouvert réapparaîtra et vous croirez à tort à un échec. C'est le comportement voulu, vérifié
+par T-11.
+
+| # | Action | Attendu |
+|---|---|---|
+| ★ T-06 | Onglet Accueil fermé → ouvrir un dossier de projet → quitter VS Code → relancer (il rouvre sur ce dossier) | **Aucun** onglet Accueil |
+| T-07 | Même chose, mais `brandMyStudio.onlyWhenNoFolder` → `false` d'abord | L'onglet Accueil s'ouvre. Remettre le réglage à `true` ensuite |
+| T-08 | Onglet fermé, `brandMyStudio.openOnStartup` → `false`, quitter, relancer **sans dossier** | Aucun onglet. Remettre à `true` ensuite |
+
+### Commande et restauration
+
+| # | Action | Attendu |
+|---|---|---|
 | ★ T-09 | Palette de commandes → « BrandMyStudio: Ouvrir la page d'accueil » | L'onglet s'ouvre |
 | T-10 | Onglet déjà ouvert, relancer la commande | **Aucun second onglet** : le premier reprend le focus |
-| ★ T-11 | Onglet ouvert → fermer VS Code entièrement → relancer | L'onglet réapparaît **à sa place, avec son contenu** |
+| ★ T-11 | Onglet **ouvert** → quitter VS Code → relancer | L'onglet réapparaît **à sa place, avec son contenu** |
 
 > **T-11 est le piège du lot 3.** Les options du webview ne survivent pas à la sérialisation : une
 > page blanche signifierait que `enableScripts` est retombé à `false`.
