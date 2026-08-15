@@ -4,8 +4,8 @@ Extension **VS Code** (TypeScript) : remplace l'écran d'accueil par une page pe
 violet, dans un `WebviewPanel`, plus un thème de couleurs assorti. Usage personnel, distribution par
 `.vsix` local — **pas** de publication Marketplace.
 
-Aucun rapport avec les plugins Claude Code : ce projet n'est pas une skill et ne va pas dans
-`ClaudePlugins`.
+**Dépôt public** : https://github.com/vynarim/BrandMyStudio — ce fichier y est visible. Y écrire ce
+qui aide à reprendre le code, pas des notes de conversation.
 
 ## État courant
 
@@ -36,8 +36,8 @@ Mode d'emploi : [docs/presets.md](docs/presets.md).
    constaté. À contrôler avant toute autre chose.
 2. **La recette n'a pas été jouée.** 111 tests dans [docs/tests.md](docs/tests.md), aucun résultat
    remonté à ce jour.
-3. **Message utilisateur resté en suspens** : « neutra », visiblement tronqué. Probablement une
-   réponse au bouton « Neutraliser » de la notification de démarrage, mais non confirmé.
+3. **Aucune capture du rendu réel** dans le dépôt : le README affiche encore la maquette de
+   conception. À remplacer par une vraie capture dès que la recette est passée.
 
 ### Dettes connues
 
@@ -113,8 +113,7 @@ Note du jour dans `setKeysForSync` — elle suit Settings Sync ; les récents re
   figés, lots, settings, déploiement. À lire avant toute intervention.
 - [docs/presets.md](docs/presets.md) — créer une identité visuelle. Le rôle de chacune des neuf
   couleurs, le voile, le chrome, les libellés.
-- [docs/tests.md](docs/tests.md) — les 111 tests fonctionnels, numérotés `T-xx`. Publiés aussi en
-  page cochable : https://claude.ai/code/artifact/3c7f8c05-c811-4c44-8d58-4e2cbcdb2726
+- [docs/tests.md](docs/tests.md) — les 111 tests fonctionnels, numérotés `T-xx`.
 - [themes/base/PROVENANCE.md](themes/base/PROVENANCE.md) — origine des thèmes VS Code recopiés et
   procédure de mise à jour après une montée de version de l'éditeur.
 - [docs/spec.md](docs/spec.md) — spécification fonctionnelle d'origine (renommée BrandMyStudio, sinon

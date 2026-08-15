@@ -1,0 +1,9 @@
+# Normalise les fins de ligne dans le dépôt : LF en base, conversion locale
+# selon la plateforme. Sans ça, git prévient à chaque `add` sous Windows.
+* text=auto eol=lf
+
+# Binaires : jamais de conversion.
+*.png binary
+*.webp binary
+*.ttf binary
+*.vsix binary
