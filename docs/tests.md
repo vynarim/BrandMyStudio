@@ -14,23 +14,51 @@ Certains tests réinitialisent l'état mémorisé. Pour repartir de zéro :
 `globalState` via la palette (`Developer: Open Extension Logs`… n'expose pas le state ; le plus
 simple reste la désinstallation).
 
+## Le socle — 26 tests sur 111
+
+Les tests marqués **★** forment le socle. Critère retenu : *si celui-ci échoue, soit la promesse
+centrale de l'extension tombe, soit un principe du projet est violé, soit l'éditeur lui-même est
+dégradé.* Tout le reste est du confort, mesurable plus tard.
+
+Peu de temps ? Ne jouer que les ★. S'ils passent, l'extension est saine.
+
+```
+★ T-01 T-06 T-09 T-11 T-12 T-14 T-18 T-26 T-28 T-30 T-32 T-43 T-45
+  T-51 T-52 T-61 T-64 T-71 T-73 T-76 T-91 T-93 T-98 T-100 T-105 T-110
+```
+
+Quatre familles de raisons :
+
+- **La promesse tient ou non** — T-01 la page s'ouvre seule, T-11 elle survit au redémarrage (sans
+  quoi ce n'est pas une page d'accueil), T-09 la commande reste un point d'entrée fiable, T-30
+  ouvrir un projet, qui est l'usage principal.
+- **Un principe du projet est en jeu** — T-51 « Non disponible » plutôt qu'un chiffre inventé, T-71
+  hors ligne la page s'affiche quand même, T-26 les chemins expansés (la configuration est portable
+  ou elle ne l'est pas), T-28 un chemin mort grisé et non une erreur.
+- **Ça a déjà cassé** — T-12 le bandeau, disparu une fois derrière le voile ; T-32 les icônes,
+  cassées deux fois. Un test qui a déjà attrapé un bug en attrapera d'autres.
+- **Ça peut dégrader l'éditeur** — T-93 la coloration syntaxique intacte sous notre thème, T-06 pas
+  d'onglet qui s'invite dans chaque fenêtre, T-105 zéro violation CSP.
+
+**T-76 est le seul point jamais vérifié** : le rendu du preset `neon` après la refonte des presets.
+
 ---
 
 ## A — Activation et cycle de vie
 
 | # | Action | Attendu |
 |---|---|---|
-| T-01 | Lancer VS Code **sans dossier ouvert** | L'onglet « Accueil » s'ouvre seul |
+| ★ T-01 | Lancer VS Code **sans dossier ouvert** | L'onglet « Accueil » s'ouvre seul |
 | T-02 | Au premier lancement seulement | Une notification propose de neutraliser la page d'accueil native |
 | T-03 | Répondre « Garder », relancer VS Code | La notification **ne réapparaît pas** |
 | T-04 | Fermer la notification sans répondre (croix), relancer | Elle ne réapparaît pas non plus |
 | T-05 | Répondre « Neutraliser » | `workbench.startupEditor` passe à `none` dans les settings utilisateur |
-| T-06 | Ouvrir un dossier, relancer VS Code | **Aucun** onglet Accueil ne s'ouvre (`onlyWhenNoFolder`) |
+| ★ T-06 | Ouvrir un dossier, relancer VS Code | **Aucun** onglet Accueil ne s'ouvre (`onlyWhenNoFolder`) |
 | T-07 | `brandMyStudio.onlyWhenNoFolder` → `false`, relancer avec un dossier | L'onglet s'ouvre |
 | T-08 | `brandMyStudio.openOnStartup` → `false`, relancer sans dossier | Aucun onglet |
-| T-09 | Palette de commandes → « BrandMyStudio: Ouvrir la page d'accueil » | L'onglet s'ouvre |
+| ★ T-09 | Palette de commandes → « BrandMyStudio: Ouvrir la page d'accueil » | L'onglet s'ouvre |
 | T-10 | Onglet déjà ouvert, relancer la commande | **Aucun second onglet** : le premier reprend le focus |
-| T-11 | Onglet ouvert → fermer VS Code entièrement → relancer | L'onglet réapparaît **à sa place, avec son contenu** |
+| ★ T-11 | Onglet ouvert → fermer VS Code entièrement → relancer | L'onglet réapparaît **à sa place, avec son contenu** |
 
 > **T-11 est le piège du lot 3.** Les options du webview ne survivent pas à la sérialisation : une
 > page blanche signifierait que `enableScripts` est retombé à `false`.
@@ -41,9 +69,9 @@ simple reste la désinstallation).
 
 | # | Action | Attendu |
 |---|---|---|
-| T-12 | Regarder le bandeau haut | Hexagone avec initiales, « BIENVENUE », prénom + 👋, tagline + `</>`, trois badges |
+| ★ T-12 | Regarder le bandeau haut | Hexagone avec initiales, « BIENVENUE », prénom + 👋, tagline + `</>`, trois badges |
 | T-13 | Compter les cartes | Six : Accès rapides, Mes projets, Outils & services, Récents, Statistiques, Note du jour. Météo absente (désactivée par défaut) |
-| T-14 | `brandMyStudio.userName` → `"Marie Dupont"` | Prénom mis à jour **sans rouvrir l'onglet**, monogramme → « MD » |
+| ★ T-14 | `brandMyStudio.userName` → `"Marie Dupont"` | Prénom mis à jour **sans rouvrir l'onglet**, monogramme → « MD » |
 | T-15 | `userName` → `""` | Le nom de session Windows s'affiche |
 | T-16 | `brandMyStudio.tagline` → `""` | La ligne disparaît, sans trou dans la mise en page |
 | T-17 | `brandMyStudio.badges` → `[]` | La rangée de badges disparaît |
@@ -56,7 +84,7 @@ Chaque entrée doit **agir**. Tester une par une.
 
 | # | Entrée | Attendu |
 |---|---|---|
-| T-18 | Nouveau fichier | Un éditeur sans titre s'ouvre |
+| ★ T-18 | Nouveau fichier | Un éditeur sans titre s'ouvre |
 | T-19 | Ouvrir un fichier… | Boîte de dialogue de fichier |
 | T-20 | Ouvrir un dossier… | Boîte de dialogue de dossier |
 | T-21 | Cloner un dépôt Git… | Saisie d'URL de dépôt |
@@ -84,11 +112,11 @@ Configurer :
 | # | Action | Attendu |
 |---|---|---|
 | T-25 | Enregistrer les settings | La carte se met à jour **sans rouvrir l'onglet** |
-| T-26 | Lire les chemins affichés | `${userHome}` et `~` sont **résolus**, pas affichés littéralement |
+| ★ T-26 | Lire les chemins affichés | `${userHome}` et `~` sont **résolus**, pas affichés littéralement |
 | T-27 | Première entrée | Nom = « Azalee », déduit du dernier segment du chemin |
-| T-28 | Deuxième entrée | **Grisée**, non cliquable, infobulle « … — introuvable » |
+| ★ T-28 | Deuxième entrée | **Grisée**, non cliquable, infobulle « … — introuvable » |
 | T-29 | Survoler une entrée valide | Fond de survol + chevron qui apparaît |
-| T-30 | Cliquer une entrée valide | Le dossier s'ouvre dans la fenêtre courante |
+| ★ T-30 | Cliquer une entrée valide | Le dossier s'ouvre dans la fenêtre courante |
 | T-31 | Carte vide (`"projects": []`) | « Aucun projet configuré. » |
 
 ---
@@ -97,7 +125,7 @@ Configurer :
 
 | # | Action | Attendu |
 |---|---|---|
-| T-32 | Regarder les icônes | Cinq entrées, **toutes** avec une icône visible (engrenage codicon + 4 SVG) |
+| ★ T-32 | Regarder les icônes | Cinq entrées, **toutes** avec une icône visible (engrenage codicon + 4 SVG) |
 | T-33 | VS Code Settings | Les settings s'ouvrent |
 | T-34 | Git & GitHub | La vue Contrôle de source s'ouvre |
 | T-35 | Power Platform | Le **navigateur** s'ouvre sur make.powerapps.com |
@@ -117,9 +145,9 @@ La liste est **vide à l'installation** : c'est le comportement attendu, pas une
 | # | Action | Attendu |
 |---|---|---|
 | T-42 | Page fraîchement installée | « Vos espaces de travail apparaîtront ici. » |
-| T-43 | Ouvrir un dossier, revenir sur la page | Le dossier apparaît, daté « À l'instant » |
+| ★ T-43 | Ouvrir un dossier, revenir sur la page | Le dossier apparaît, daté « À l'instant » |
 | T-44 | Ouvrir un deuxième dossier, revenir | Il passe **en tête**, le premier descend |
-| T-45 | Rouvrir le premier dossier | Il remonte en tête, **sans doublon** |
+| ★ T-45 | Rouvrir le premier dossier | Il remonte en tête, **sans doublon** |
 | T-46 | Attendre / rouvrir le lendemain | Libellé français correct : « il y a 2 heures », « hier » |
 | T-47 | Renommer un dossier listé, revenir | Entrée **grisée**, toujours présente |
 | T-48 | `brandMyStudio.recents.max` → `2` | Deux entrées affichées |
@@ -132,8 +160,8 @@ La liste est **vide à l'installation** : c'est le comportement attendu, pas une
 
 | # | Action | Attendu |
 |---|---|---|
-| T-51 | Ouvrir la page, regarder immédiatement | RAM et Disque affichent une valeur ; **CPU dit « Non disponible »** |
-| T-52 | Attendre 3 à 5 secondes | CPU affiche un pourcentage, Réseau affiche « Connecté » |
+| ★ T-51 | Ouvrir la page, regarder immédiatement | RAM et Disque affichent une valeur ; **CPU dit « Non disponible »** |
+| ★ T-52 | Attendre 3 à 5 secondes | CPU affiche un pourcentage, Réseau affiche « Connecté » |
 | T-53 | Observer 30 secondes | Les valeurs et les barres bougent |
 | T-54 | Vérifier la mise en page | Les **quatre** tuiles tiennent sur une seule ligne |
 | T-55 | Comparer Disque au gestionnaire de fichiers | Cohérent avec l'espace libre réel de `C:` |
@@ -152,10 +180,10 @@ La liste est **vide à l'installation** : c'est le comportement attendu, pas une
 |---|---|---|
 | T-59 | Regarder la citation | Pas de pavé gris derrière le texte |
 | T-60 | Cliquer le crayon | Saisie native pré-remplie avec la note courante |
-| T-61 | Saisir un texte, valider | La carte se met à jour **immédiatement**, sans reconstruire la page |
+| ★ T-61 | Saisir un texte, valider | La carte se met à jour **immédiatement**, sans reconstruire la page |
 | T-62 | Rouvrir le crayon, appuyer sur Échap | **Rien ne change** |
 | T-63 | Saisir plus de 280 caractères | Message de validation bloquant |
-| T-64 | Redémarrer VS Code | La note est conservée |
+| ★ T-64 | Redémarrer VS Code | La note est conservée |
 | T-65 | Changer `userName` | La signature sous la citation suit les nouvelles initiales |
 
 ---
@@ -171,7 +199,7 @@ Activer : `"brandMyStudio.weather.enabled": true`
 | T-68 | Vérifier le titre | « Météo · Lyon » |
 | T-69 | `weather.city` → `"Bordeaux"` | Ville et température changent |
 | T-70 | `weather.city` → `"Zzzzz"` | « Non disponible », **aucune notification d'erreur** |
-| T-71 | Couper le Wi-Fi, `Ctrl+R` | « Non disponible », et **le reste de la page s'affiche normalement** |
+| ★ T-71 | Couper le Wi-Fi, `Ctrl+R` | « Non disponible », et **le reste de la page s'affiche normalement** |
 | T-72 | Rouvrir la page dans les 30 min | Réponse immédiate (cache) |
 
 > **T-71 est la règle transverse du plan** : un service secondaire en échec ne doit jamais empêcher
@@ -183,10 +211,10 @@ Activer : `"brandMyStudio.weather.enabled": true`
 
 | # | Action | Attendu |
 |---|---|---|
-| T-73 | `brandMyStudio.preset` → `"slate"` | Bascule en bleu ardoise, **sans image de fond**, sans rouvrir l'onglet |
+| ★ T-73 | `brandMyStudio.preset` → `"slate"` | Bascule en bleu ardoise, **sans image de fond**, sans rouvrir l'onglet |
 | T-74 | `preset` → `"vscode"` | La page emprunte les couleurs du thème de l'éditeur |
 | T-75 | Avec `vscode`, passer VS Code en thème **clair** | La page devient claire et reste lisible |
-| T-76 | `preset` → `"neon"` | Retour à l'identité violette avec image |
+| ★ T-76 | `preset` → `"neon"` | Retour à l'identité violette avec image |
 | T-77 | `preset` → `"nexistepas"` | Repli silencieux sur `neon`, la page s'affiche |
 | T-78 | `"brandMyStudio.palette": { "primary": "#00E5A0" }` | Liens, icônes d'outils et contour de focus passent au vert |
 | T-79 | `"palette": { "primary": "url(http://x)" }` | Valeur **ignorée**, la couleur du preset est conservée |
@@ -216,9 +244,9 @@ Activer : `"brandMyStudio.weather.enabled": true`
 | # | Action | Attendu |
 |---|---|---|
 | T-90 | `Ctrl+K Ctrl+T` | « BrandMyStudio Neon » **et** « BrandMyStudio Slate » sont proposés |
-| T-91 | Choisir Neon | Barre d'activité, barre de titre et barre d'état teintées violet |
+| ★ T-91 | Choisir Neon | Barre d'activité, barre de titre et barre d'état teintées violet |
 | T-92 | Regarder l'onglet actif | Trait magenta au-dessus |
-| T-93 | Ouvrir un fichier de code | Coloration syntaxique **intacte** |
+| ★ T-93 | Ouvrir un fichier de code | Coloration syntaxique **intacte** |
 | T-94 | Regarder la jonction onglet/éditeur | Pas de couture horizontale : l'onglet actif se fond dans l'éditeur |
 | T-95 | Choisir Slate | Même structure, en bleu |
 | T-96 | Revenir à Dark Modern | Aucun résidu ; l'extension n'impose jamais son thème |
@@ -230,9 +258,9 @@ Activer : `"brandMyStudio.weather.enabled": true`
 | # | Action | Attendu |
 |---|---|---|
 | T-97 | Rétrécir la fenêtre progressivement | 3 colonnes → 2 (~1180 px) → 1 (~820 px) |
-| T-98 | À chaque largeur | **Aucune barre de défilement horizontale** |
+| ★ T-98 | À chaque largeur | **Aucune barre de défilement horizontale** |
 | T-99 | Fenêtre étroite | Les chemins longs sont tronqués par des points de suspension, jamais débordants |
-| T-100 | Parcourir toute la page au `Tab` | Chaque élément cliquable reçoit un contour visible |
+| ★ T-100 | Parcourir toute la page au `Tab` | Chaque élément cliquable reçoit un contour visible |
 | T-101 | Continuer au `Tab` | Les entrées grisées sont **sautées** |
 | T-102 | Activer une entrée avec `Entrée` ou `Espace` | Même effet qu'un clic |
 | T-103 | Activer « Animations réduites » dans Windows | Les transitions de survol disparaissent |
@@ -244,7 +272,7 @@ Activer : `"brandMyStudio.weather.enabled": true`
 
 | # | Action | Attendu |
 |---|---|---|
-| T-105 | `Developer: Open Webview Developer Tools`, filtrer sur `csp` | **Zéro** violation |
+| ★ T-105 | `Developer: Open Webview Developer Tools`, filtrer sur `csp` | **Zéro** violation |
 | T-106 | Onglet Network des DevTools, recharger | Aucune requête sortante depuis le webview (la météo part de l'extension) |
 | T-107 | Console, filtrer sur `BrandMyStudio` | Aucune erreur en fonctionnement nominal |
 
@@ -260,7 +288,7 @@ Activer : `"brandMyStudio.weather.enabled": true`
 |---|---|---|
 | T-108 | `npm run typecheck` | Aucune erreur |
 | T-109 | `npm run package` | `.vsix` produit ; seul l'avertissement `repository` subsiste |
-| T-110 | Bumper `version`, repackager, réinstaller avec `--force`, recharger | La nouvelle version est bien servie |
+| ★ T-110 | Bumper `version`, repackager, réinstaller avec `--force`, recharger | La nouvelle version est bien servie |
 | T-111 | `code --uninstall-extension jeanremy.brand-my-studio` | Désinstallation propre, plus d'onglet Accueil au démarrage |
 
 ---

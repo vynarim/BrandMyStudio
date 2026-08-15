@@ -42,10 +42,22 @@ Mode d'emploi : [docs/presets.md](docs/presets.md).
 ### Dettes connues
 
 - `media/icon.png` absent → pas de champ `icon` au manifeste, l'extension s'affiche sans vignette.
-- Pas de champ `repository` (aucun remote git) → `vsce package` émet un avertissement, sans bloquer.
+  D'autant plus visible depuis que le dépôt est public.
 - Actions sans déclencheur dans l'interface : `refreshDashboard` (aucun bouton) et `openSettings`
-  (atteignable seulement en cible d'outil).
-- Rien n'est committé : le dépôt n'a aucun commit, tout est en fichiers non suivis. Attendre `/ship`.
+  (atteignable seulement en cible d'outil). `refreshDashboard` est probablement à retirer du
+  protocole — une action inatteignable est du code mort.
+
+### État git
+
+Trois commits sur `main`, poussés sur `origin`. `vsce package` ne produit plus aucun avertissement.
+
+```
+7f4c094  docs: README public, normalisation des fins de ligne
+86e690d  docs: plan de référence, recette et guide des presets
+53d9b1a  feat: page d'accueil personnalisée pour VS Code
+```
+
+Convention maintenue : **pas de commit automatique**, attendre `/ship`.
 
 ### Environnement du poste
 
@@ -113,7 +125,8 @@ Note du jour dans `setKeysForSync` — elle suit Settings Sync ; les récents re
   figés, lots, settings, déploiement. À lire avant toute intervention.
 - [docs/presets.md](docs/presets.md) — créer une identité visuelle. Le rôle de chacune des neuf
   couleurs, le voile, le chrome, les libellés.
-- [docs/tests.md](docs/tests.md) — les 111 tests fonctionnels, numérotés `T-xx`.
+- [docs/tests.md](docs/tests.md) — les 111 tests fonctionnels, numérotés `T-xx`. Les 26 marqués `★`
+  forment le **socle** : ceux qui décident si l'extension est saine. Commencer par eux.
 - [themes/base/PROVENANCE.md](themes/base/PROVENANCE.md) — origine des thèmes VS Code recopiés et
   procédure de mise à jour après une montée de version de l'éditeur.
 - [docs/spec.md](docs/spec.md) — spécification fonctionnelle d'origine (renommée BrandMyStudio, sinon
