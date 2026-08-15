@@ -127,6 +127,9 @@ Note du jour dans `setKeysForSync` — elle suit Settings Sync ; les récents re
   couleurs, le voile, le chrome, les libellés.
 - [docs/tests.md](docs/tests.md) — les 111 tests fonctionnels, numérotés `T-xx`. Les 26 marqués `★`
   forment le **socle** : ceux qui décident si l'extension est saine. Commencer par eux.
+- [docs/recette.html](docs/recette.html) — les mêmes tests en page cochable, servie par GitHub
+  Pages. ⚠️ **Contenu dupliqué avec `tests.md` : toute modification doit toucher les deux.** Le
+  HTML est un document autonome (doctype, charset, script inclus), à éditer directement.
 - [themes/base/PROVENANCE.md](themes/base/PROVENANCE.md) — origine des thèmes VS Code recopiés et
   procédure de mise à jour après une montée de version de l'éditeur.
 - [docs/spec.md](docs/spec.md) — spécification fonctionnelle d'origine (renommée BrandMyStudio, sinon

@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Documentation de BrandMyStudio, extension VS Code : recette fonctionnelle, création d'identité visuelle, décisions techniques.">
+<title>Documentation BrandMyStudio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%8E%A8%3C/text%3E%3C/svg%3E">
+
+<style>
+  /* Mêmes jetons que recette.html : les deux pages forment un seul site. */
+  :root {
+    --ground: #fbfafd;
+    --surface: #ffffff;
+    --surface-2: #f4f1fa;
+    --line: #e5dff1;
+    --line-strong: #d3c9e8;
+    --ink: #1a1626;
+    --muted: #635b7d;
+    --accent: #6d28d9;
+    --accent-soft: #efe8fd;
+
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, monospace;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0b0912;
+      --surface: #141020;
+      --surface-2: #1b1529;
+      --line: #2a2140;
+      --line-strong: #3a2e58;
+      --ink: #f2f0ff;
+      --muted: #9e96bc;
+      --accent: #a971ff;
+      --accent-soft: #241b3c;
+    }
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    padding: clamp(36px, 8vh, 88px) clamp(20px, 5vw, 40px) 64px;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 16.5px;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap { max-width: 680px; margin: 0 auto; }
+
+  .eyebrow {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(30px, 5vw, 42px);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.08;
+    text-wrap: balance;
+  }
+
+  .lede { margin: 14px 0 0; color: var(--muted); }
+
+  h2 {
+    margin: 44px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .cards { display: flex; flex-direction: column; gap: 10px; margin-top: 14px; }
+
+  a.card {
+    display: block;
+    padding: 16px 18px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  a.card:hover { border-color: var(--accent); background: var(--accent-soft); }
+
+  a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .card__title { font-weight: 600; }
+  .card__title::after { content: " →"; color: var(--accent); }
+  .card__desc { margin: 3px 0 0; color: var(--muted); font-size: 14.5px; }
+
+  .card--lead { border-left: 3px solid var(--accent); }
+
+  footer {
+    margin-top: 48px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 14.5px;
+  }
+
+  footer a { color: var(--accent); }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.9em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.5px 5px;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <p class="eyebrow">Extension VS Code</p>
+  <h1>Documentation BrandMyStudio</h1>
+  <p class="lede">
+    Une page d'accueil sur mesure pour VS Code, dans un onglet d'éditeur, avec un thème de fenêtre
+    assorti. L'apparence n'est pas codée en dur : elle vit dans un fichier de preset.
+  </p>
+
+  <h2>Recette</h2>
+  <div class="cards">
+    <a class="card card--lead" href="recette.html">
+      <span class="card__title">Recette fonctionnelle</span>
+      <p class="card__desc">
+        111 tests en page cochable, dont un socle de 26 qui décident si l'extension est saine.
+        L'avancement est conservé dans le navigateur. Contient aussi la procédure de création d'un
+        thème.
+      </p>
+    </a>
+  </div>
+
+  <h2>Guides</h2>
+  <div class="cards">
+    <a class="card" href="https://github.com/vynarim/BrandMyStudio/blob/main/docs/presets.md">
+      <span class="card__title">Créer une identité visuelle</span>
+      <p class="card__desc">
+        Le rôle de chacune des neuf couleurs, le voile, les couleurs de la fenêtre, les libellés.
+        Trois étapes, aucune ligne de CSS.
+      </p>
+    </a>
+    <a class="card" href="https://github.com/vynarim/BrandMyStudio/blob/main/PLAN.md">
+      <span class="card__title">Décisions techniques</span>
+      <p class="card__desc">
+        Ce qui a été arbitré et pourquoi, y compris les écarts assumés : pas de courbes dans les
+        statistiques, badges de raccourcis décoratifs, thème dérivé de Dark Modern.
+      </p>
+    </a>
+    <a class="card" href="https://github.com/vynarim/BrandMyStudio/blob/main/docs/tests.md">
+      <span class="card__title">Recette en Markdown</span>
+      <p class="card__desc">
+        Les mêmes 111 tests, en version lisible sur GitHub et suivie par git.
+      </p>
+    </a>
+  </div>
+
+  <footer>
+    Code source et installation : <a href="https://github.com/vynarim/BrandMyStudio">github.com/vynarim/BrandMyStudio</a>.
+    Extension personnelle, distribuée par <code>.vsix</code> local — elle n'est pas publiée sur le
+    Marketplace. Licence MIT.
+  </footer>
+
+</div>
+</body>
+</html>

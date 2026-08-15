@@ -12,6 +12,14 @@ fond, libellés, couleurs de la fenêtre. En changer, c'est écrire un JSON, jam
 > pas de courbes dans les statistiques, et des pictogrammes génériques à la place des logos de
 > marques.
 
+## Documentation
+
+| | |
+|---|---|
+| **[Recette fonctionnelle](https://vynarim.github.io/BrandMyStudio/recette.html)** | Les 111 tests en page cochable, avec avancement conservé, filtre sur le socle et procédure de création d'un thème. Version Markdown : [docs/tests.md](docs/tests.md) |
+| [Créer une identité visuelle](docs/presets.md) | Le rôle de chacune des neuf couleurs, le voile, le chrome, les libellés |
+| [PLAN.md](PLAN.md) | Les décisions techniques et leurs motifs, y compris les écarts assumés |
+
 ---
 
 ## Installation

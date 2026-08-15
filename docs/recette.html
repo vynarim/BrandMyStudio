@@ -1,0 +1,1148 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="Recette fonctionnelle de l'extension VS Code BrandMyStudio : 111 tests, dont un socle de 26 déterminants, et la procédure de création d'une identité visuelle.">
+<title>Recette BrandMyStudio</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%A7%AA%3C/text%3E%3C/svg%3E">
+</head>
+<body>
+<style>
+  /* ------------------------------------------------------------------
+     Palette dérivée du preset « neon » du projet : violet structurel,
+     magenta réservé à un seul rôle sémantique — les faux positifs.
+     Typographie : Segoe UI Variable (le visage de Windows et du chrome
+     VS Code) pour le texte, Cascadia (celui de l'éditeur) pour tout ce
+     qui est identifiant, chemin ou réglage.
+     ------------------------------------------------------------------ */
+
+  :root {
+    --ground: #fbfafd;
+    --surface: #ffffff;
+    --surface-2: #f4f1fa;
+    --line: #e5dff1;
+    --line-strong: #d3c9e8;
+    --ink: #1a1626;
+    --muted: #635b7d;
+    --accent: #6d28d9;
+    --accent-soft: #efe8fd;
+    --signal: #b4007a;
+    --signal-soft: #fde8f6;
+
+    --font-ui: "Segoe UI Variable Text", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-display: "Segoe UI Variable Display", "Segoe UI", ui-sans-serif, system-ui, sans-serif;
+    --font-mono: "Cascadia Code", "Cascadia Mono", ui-monospace, Consolas, monospace;
+
+    --radius: 10px;
+    --rail: 268px;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --ground: #0b0912;
+      --surface: #141020;
+      --surface-2: #1b1529;
+      --line: #2a2140;
+      --line-strong: #3a2e58;
+      --ink: #f2f0ff;
+      --muted: #9e96bc;
+      --accent: #a971ff;
+      --accent-soft: #241b3c;
+      --signal: #ff6bde;
+      --signal-soft: #2c1033;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --ground: #0b0912;
+    --surface: #141020;
+    --surface-2: #1b1529;
+    --line: #2a2140;
+    --line-strong: #3a2e58;
+    --ink: #f2f0ff;
+    --muted: #9e96bc;
+    --accent: #a971ff;
+    --accent-soft: #241b3c;
+    --signal: #ff6bde;
+    --signal-soft: #2c1033;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--ink);
+    font-family: var(--font-ui);
+    font-size: 16.5px;
+    line-height: 1.58;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* ---------------------------------------------------------- en-tête */
+
+  .masthead {
+    border-bottom: 1px solid var(--line);
+    background: var(--surface);
+  }
+
+  .masthead__inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 30px clamp(18px, 4vw, 40px) 24px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 22px;
+  }
+
+  .eyebrow {
+    margin: 0 0 6px;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(28px, 4vw, 40px);
+    font-weight: 650;
+    letter-spacing: -0.02em;
+    line-height: 1.1;
+    text-wrap: balance;
+  }
+
+  .lede {
+    margin: 10px 0 0;
+    max-width: 58ch;
+    color: var(--muted);
+  }
+
+  /* -------------------------------------------------------- avancement */
+
+  .scoreboard {
+    min-width: 240px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .scoreboard__figures {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scoreboard__done {
+    font-family: var(--font-display);
+    font-size: 34px;
+    font-weight: 650;
+    line-height: 1;
+    letter-spacing: -0.02em;
+  }
+
+  .scoreboard__total { color: var(--muted); font-size: 16px; }
+  .scoreboard__label { margin-left: auto; color: var(--muted); font-size: 14px; }
+
+  .scoreboard__sub {
+    margin: -2px 0 0;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scoreboard__sub span { color: var(--accent); }
+
+  .meter {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+  }
+
+  .meter__fill {
+    height: 100%;
+    width: 0;
+    background: var(--accent);
+    transition: width 0.25s ease;
+  }
+
+  .controls { display: flex; gap: 8px; flex-wrap: wrap; }
+
+  button {
+    font: inherit;
+    font-size: 14px;
+    color: var(--ink);
+    background: var(--surface-2);
+    border: 1px solid var(--line-strong);
+    border-radius: 7px;
+    padding: 6px 12px;
+    cursor: pointer;
+  }
+
+  button:hover { border-color: var(--accent); color: var(--accent); }
+  button[aria-pressed="true"] { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+  /* ------------------------------------------------------------ page */
+
+  .page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 clamp(18px, 4vw, 40px) 72px;
+    display: grid;
+    grid-template-columns: var(--rail) minmax(0, 1fr);
+    gap: 44px;
+    align-items: start;
+  }
+
+  .rail {
+    position: sticky;
+    top: 22px;
+    padding-top: 30px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+
+  .rail__title {
+    margin: 0 0 8px;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .rail a {
+    display: flex;
+    align-items: baseline;
+    gap: 9px;
+    padding: 6px 9px;
+    border-radius: 7px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 14.5px;
+    border-left: 2px solid transparent;
+  }
+
+  .rail a:hover { background: var(--surface-2); }
+
+  .rail__key {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--accent);
+    width: 12px;
+  }
+
+  .rail__name { flex: 1; min-width: 0; }
+
+  .rail__count {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .rail a[data-complete="true"] .rail__count { color: var(--accent); }
+
+  /* --------------------------------------------------------- sections */
+
+  main { padding-top: 30px; display: flex; flex-direction: column; gap: 40px; }
+
+  section { scroll-margin-top: 20px; }
+
+  .section__head {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .section__key {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  h2 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 21.5px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+
+  .section__range {
+    margin-left: auto;
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+
+  .note {
+    margin: 14px 0 0;
+    color: var(--muted);
+    font-size: 15px;
+    max-width: 68ch;
+  }
+
+  pre {
+    margin: 14px 0 0;
+    padding: 13px 15px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    overflow-x: auto;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.895em;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: 5px;
+    padding: 0.5px 5px;
+  }
+
+  pre code { background: none; border: 0; padding: 0; font-size: inherit; }
+
+  /* ------------------------------------------------------------ tests */
+
+  ol.tests { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+
+  .test {
+    display: grid;
+    grid-template-columns: auto auto minmax(0, 1fr);
+    gap: 0 13px;
+    align-items: start;
+    padding: 11px 14px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .test:hover { border-color: var(--line-strong); }
+
+  .test input {
+    appearance: none;
+    width: 17px;
+    height: 17px;
+    margin: 3px 0 0;
+    border: 1.5px solid var(--line-strong);
+    border-radius: 5px;
+    background: var(--surface);
+    cursor: pointer;
+    display: grid;
+    place-content: center;
+  }
+
+  .test input::after {
+    content: "";
+    width: 9px;
+    height: 5px;
+    border-left: 2px solid var(--surface);
+    border-bottom: 2px solid var(--surface);
+    transform: rotate(-45deg) translate(1px, -1px);
+    opacity: 0;
+  }
+
+  .test input:checked { background: var(--accent); border-color: var(--accent); }
+  .test input:checked::after { opacity: 1; }
+
+  .test__id {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    color: var(--muted);
+    padding-top: 3px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .test__body { min-width: 0; }
+
+  .test__action { margin: 0; font-weight: 550; }
+
+  .test__expect { margin: 4px 0 0; color: var(--muted); font-size: 15px; }
+  .test__expect::before { content: "→ "; color: var(--accent); }
+
+  .test:has(input:checked) { background: var(--surface-2); border-color: var(--line); }
+  .test:has(input:checked) .test__action { color: var(--muted); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .test:has(input:checked) .test__expect { opacity: 0.6; }
+  .test:has(input:checked) .test__id { color: var(--accent); }
+
+  /* Faux positifs : un comportement correct qui ressemble à une panne.
+     Seul rôle du magenta dans toute la page. */
+  .test--trap { border-left: 3px solid var(--signal); }
+
+  /* Socle : les tests qui décident si l'extension est saine. Marqués par une
+     pastille et non par une bordure, pour pouvoir coexister avec un piège —
+     trois des tests du socle en sont aussi. */
+  .chip {
+    align-self: start;
+    margin-top: 2px;
+    padding: 1px 7px;
+    border: 1px solid var(--accent);
+    border-radius: 999px;
+    background: var(--accent-soft);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+
+  .test__head { display: flex; align-items: baseline; gap: 9px; flex-wrap: wrap; }
+
+  body.only-key .test:not(.test--key) { display: none; }
+  body.only-key .section__range { display: none; }
+
+  .trap {
+    grid-column: 3;
+    margin: 9px 0 0;
+    padding: 9px 12px;
+    background: var(--signal-soft);
+    border-radius: 8px;
+    font-size: 14.5px;
+    color: var(--ink);
+  }
+
+  .trap b { color: var(--signal); font-weight: 620; }
+
+  .test:has(input:checked) .trap { opacity: 0.55; }
+
+  body.hide-done .test:has(input:checked) { display: none; }
+
+  /* --------------------------------------------------------- annexe
+     Une procédure, pas des tests. Traitement volontairement différent :
+     aucune case à cocher, un ruban en tête, des étapes numérotées — l'ordre
+     y porte une information, contrairement aux sections de recette. */
+
+  .proc { border-top: 3px solid var(--accent); padding-top: 26px; }
+
+  .proc__ribbon {
+    display: inline-block;
+    margin-bottom: 12px;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: var(--surface);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  :root[data-theme="dark"] .proc__ribbon,
+  .proc__ribbon { color: #ffffff; }
+
+  .proc h2 { font-size: 26px; }
+
+  .proc h3 {
+    margin: 32px 0 0;
+    font-family: var(--font-display);
+    font-size: 18px;
+    font-weight: 620;
+    letter-spacing: -0.01em;
+  }
+
+  .steps { list-style: none; margin: 20px 0 0; padding: 0; display: flex; flex-direction: column; gap: 18px; }
+
+  .step { display: grid; grid-template-columns: 32px minmax(0, 1fr); gap: 0 15px; align-items: start; }
+
+  .step__n {
+    display: grid;
+    place-content: center;
+    width: 32px;
+    height: 32px;
+    border-radius: 9px;
+    background: var(--accent-soft);
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .step__title { margin: 4px 0 0; font-weight: 600; }
+  .step__body { grid-column: 2; margin: 5px 0 0; color: var(--muted); font-size: 15px; }
+  .step pre { grid-column: 2; }
+
+  table.roles { width: 100%; margin: 16px 0 0; border-collapse: collapse; font-size: 14.5px; }
+
+  table.roles th,
+  table.roles td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+
+  table.roles th {
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  table.roles td:first-child {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .roles__wrap { overflow-x: auto; }
+
+  .callout {
+    margin: 18px 0 0;
+    padding: 13px 16px;
+    background: var(--signal-soft);
+    border-left: 3px solid var(--signal);
+    border-radius: 0 8px 8px 0;
+    font-size: 14.5px;
+  }
+
+  .callout b { color: var(--signal); font-weight: 620; }
+
+  .rail__divider {
+    margin: 12px 0 6px;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  /* L'annexe n'est pas une section de recette : aucun filtre ne la masque. */
+  body.only-key .proc,
+  body.hide-done .proc { display: block; }
+
+  /* --------------------------------------------------------- clôture */
+
+  .outro {
+    margin-top: 8px;
+    padding: 20px 22px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+
+  .outro h2 { font-size: 18.5px; margin-bottom: 8px; }
+  .outro ul { margin: 0; padding-left: 20px; color: var(--muted); font-size: 15px; }
+  .outro li { margin-bottom: 5px; }
+
+  @media (max-width: 940px) {
+    .page { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .rail {
+      position: static;
+      flex-direction: row;
+      flex-wrap: wrap;
+      gap: 5px;
+      padding: 22px 0 0;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 18px;
+    }
+    .rail__title { width: 100%; margin-bottom: 2px; }
+    .rail a { border: 1px solid var(--line); }
+    .test { grid-template-columns: auto auto minmax(0, 1fr); }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { transition-duration: 0.01ms !important; }
+  }
+</style>
+
+<header class="masthead">
+  <div class="masthead__inner">
+    <div>
+      <p class="eyebrow">Extension VS Code · v0.2.0</p>
+      <h1>Recette BrandMyStudio</h1>
+      <p class="lede">
+        111 vérifications fonctionnelles, de l'activation au packaging. Cochez au fil de l'eau —
+        l'avancement est conservé dans ce navigateur. En cas d'échec, citez l'identifiant du test.
+      </p>
+      <p class="lede">
+        <strong>Peu de temps ?</strong> 26 d'entre elles forment le socle : celles qui décident si
+        l'extension est saine. Si elles passent, le reste n'est plus que du confort. Le filtre
+        « Socle » ne garde qu'elles. En annexe, hors recette, la procédure de création d'une
+        identité visuelle.
+      </p>
+    </div>
+    <div class="scoreboard">
+      <div class="scoreboard__figures">
+        <span class="scoreboard__done" id="done">0</span>
+        <span class="scoreboard__total" id="total">/ 111</span>
+        <span class="scoreboard__label" id="pct">0 %</span>
+      </div>
+      <div class="meter"><div class="meter__fill" id="fill"></div></div>
+      <p class="scoreboard__sub">Socle : <span id="keydone">0</span> / 26</p>
+      <div class="controls">
+        <button type="button" id="only" aria-pressed="false">Socle seulement</button>
+        <button type="button" id="toggle" aria-pressed="false">Masquer les validés</button>
+        <button type="button" id="reset">Tout décocher</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="page">
+  <nav class="rail" aria-label="Sections">
+    <p class="rail__title">Sections</p>
+    <div id="nav"></div>
+  </nav>
+
+  <main id="main"></main>
+</div>
+
+<script>
+  const SECTIONS = [
+    {
+      key: "A",
+      name: "Activation et cycle de vie",
+      intro:
+        "À faire en premier, dans le VS Code réel — l'hôte de développement ne rejoue pas l'activation de la même façon. Ici, « relancer VS Code » signifie fermer toutes les fenêtres puis rouvrir l'application : un Reload Window ne suffit pas.",
+      tests: [
+        ["T-01", "Lancer VS Code sans dossier ouvert", "L'onglet « Accueil » s'ouvre seul"],
+        ["T-02", "Observer au tout premier lancement", "Une notification propose de neutraliser la page d'accueil native"],
+        [
+          "T-03",
+          "Branche A — répondre « Garder », puis relancer VS Code",
+          "La notification ne réapparaît pas",
+          "Trois branches exclusives. La notification n'est montrée qu'une fois et le drapeau est posé quelle que soit la réponse, croix comprise. Jouer T-03 consomme T-04 et T-05 : constater ensuite que la notification ne revient pas ne valide que T-03. Pour exercer une autre branche, repartir d'un état vierge — hôte de développement isolé par --user-data-dir, puis supprimer le dossier de profil.",
+        ],
+        ["T-04", "Branche B — fermer par la croix sans répondre, puis relancer", "Elle ne réapparaît pas non plus : une question sans réponse reste une question posée"],
+        ["T-05", "Branche C — répondre « Neutraliser »", "workbench.startupEditor passe à none dans les settings utilisateur"],
+        [
+          "T-06",
+          "Onglet Accueil fermé, ouvrir un dossier de projet, quitter VS Code, relancer",
+          "Aucun onglet Accueil ne s'invite dans la fenêtre du dossier",
+          "Précondition décisive, valable aussi pour T-07 et T-08 : fermer l'onglet Accueil avant de quitter. Le serializer le restaure indépendamment de openOnStartup et de onlyWhenNoFolder — un onglet laissé ouvert réapparaîtra et ressemblera à un échec. C'est le comportement voulu, vérifié par T-11.",
+        ],
+        ["T-07", "Même chose, mais après avoir passé onlyWhenNoFolder à false", "L'onglet Accueil s'ouvre malgré le dossier. Remettre le réglage à true ensuite"],
+        ["T-08", "Onglet fermé, openOnStartup à false, quitter, relancer sans dossier", "Aucun onglet. Remettre le réglage à true ensuite"],
+        ["T-09", "Palette de commandes → « BrandMyStudio: Ouvrir la page d'accueil »", "L'onglet s'ouvre"],
+        ["T-10", "Relancer la commande alors que l'onglet est déjà ouvert", "Aucun second onglet : le premier reprend le focus"],
+        [
+          "T-11",
+          "Onglet laissé ouvert, quitter VS Code entièrement, relancer",
+          "L'onglet réapparaît à sa place, avec son contenu",
+          "Le test décisif du cycle de vie. Les options du webview ne survivent pas à la sérialisation : une page blanche signifierait que enableScripts est retombé à false.",
+        ],
+      ],
+    },
+    {
+      key: "B",
+      name: "Structure de la page",
+      tests: [
+        ["T-12", "Examiner le bandeau haut", "Hexagone à initiales, « BIENVENUE », prénom suivi de 👋, tagline suivie de </>, trois badges"],
+        ["T-13", "Compter les cartes", "Six. Météo absente : elle est désactivée par défaut"],
+        ["T-14", "Passer userName à « Marie Dupont »", "Prénom mis à jour sans rouvrir l'onglet, monogramme « MD »"],
+        ["T-15", "Vider userName", "Le nom de la session Windows s'affiche"],
+        ["T-16", "Vider tagline", "La ligne disparaît, sans trou dans la mise en page"],
+        ["T-17", "Vider badges", "La rangée disparaît"],
+      ],
+    },
+    {
+      key: "C",
+      name: "Accès rapides",
+      intro: "Sept entrées, chacune doit agir. Les badges « Ctrl + N » sont décoratifs : aucune API ne donne le raccourci réellement actif, donc rebinder une commande ne les changera pas.",
+      tests: [
+        ["T-18", "Nouveau fichier", "Un éditeur sans titre s'ouvre"],
+        ["T-19", "Ouvrir un fichier…", "Boîte de dialogue de fichier"],
+        ["T-20", "Ouvrir un dossier…", "Boîte de dialogue de dossier"],
+        ["T-21", "Cloner un dépôt Git…", "Saisie d'URL de dépôt"],
+        ["T-22", "Se connecter à…", "Menu des connexions distantes"],
+        ["T-23", "Terminal", "Un terminal s'ouvre"],
+        ["T-24", "Personnaliser les raccourcis", "L'éditeur de raccourcis s'ouvre"],
+      ],
+    },
+    {
+      key: "D",
+      name: "Mes projets",
+      intro: "Configurer ces trois entrées avant de commencer :",
+      code:
+        '"brandMyStudio.projects": [\n  { "path": "${userHome}/OneDrive/Informatique/Apps/Azalee" },\n  { "name": "Inexistant", "path": "${userHome}/nexiste-pas" },\n  { "path": "~/Documents" }\n]',
+      tests: [
+        ["T-25", "Enregistrer les settings", "La carte se met à jour sans rouvrir l'onglet"],
+        ["T-26", "Lire les chemins affichés", "${userHome} et ~ sont résolus, pas affichés littéralement"],
+        ["T-27", "Examiner la première entrée", "Nom « Azalee », déduit du dernier segment du chemin"],
+        ["T-28", "Examiner la deuxième entrée", "Grisée, non cliquable, infobulle « — introuvable »"],
+        ["T-29", "Survoler une entrée valide", "Fond de survol et chevron qui apparaît"],
+        ["T-30", "Cliquer une entrée valide", "Le dossier s'ouvre dans la fenêtre courante"],
+        ["T-31", "Vider la liste des projets", "« Aucun projet configuré. »"],
+      ],
+    },
+    {
+      key: "E",
+      name: "Outils & services",
+      tests: [
+        ["T-32", "Examiner les icônes des cinq entrées", "Toutes affichent une icône : un engrenage codicon et quatre SVG"],
+        ["T-33", "VS Code Settings", "Les settings s'ouvrent"],
+        ["T-34", "Git & GitHub", "La vue Contrôle de source s'ouvre"],
+        ["T-35", "Power Platform", "Le navigateur s'ouvre sur make.powerapps.com"],
+        ["T-36", "Extensions", "La vue Extensions s'ouvre"],
+        ["T-37", "Ajouter extensionId « n.existe.pas » à une entrée", "Entrée grisée, infobulle « Extension requise non installée »"],
+        ["T-38", "Ajouter enabled: false à une entrée", "L'entrée disparaît de la carte"],
+        ["T-39", "Mettre une cible invalide dans target", "Notification d'avertissement citant les formes acceptées"],
+        ["T-40", "Mettre icon: weather-sun.svg", "L'icône devient un soleil"],
+        ["T-41", "Mettre icon: inexistant.svg", "Repli sur fallback.svg, jamais de case vide"],
+      ],
+    },
+    {
+      key: "F",
+      name: "Récents",
+      intro: "La liste est vide à l'installation et se remplit à l'usage : VS Code n'expose pas son propre historique aux extensions.",
+      tests: [
+        ["T-42", "Regarder la carte sur une installation neuve", "« Vos espaces de travail apparaîtront ici. »"],
+        ["T-43", "Ouvrir un dossier, revenir sur la page", "Le dossier apparaît, daté « À l'instant »"],
+        ["T-44", "Ouvrir un deuxième dossier, revenir", "Il passe en tête, le premier descend"],
+        ["T-45", "Rouvrir le premier dossier", "Il remonte en tête, sans doublon"],
+        ["T-46", "Revenir le lendemain", "Libellés français corrects : « il y a 2 heures », « hier »"],
+        ["T-47", "Renommer un dossier listé, revenir", "Entrée grisée, toujours présente"],
+        ["T-48", "Passer recents.max à 2", "Deux entrées affichées"],
+        ["T-49", "Remettre recents.max à 5", "Les entrées masquées reviennent : l'historique dépasse l'affichage"],
+        ["T-50", "Cliquer « Plus… »", "Le sélecteur natif de fichiers récents s'ouvre"],
+      ],
+    },
+    {
+      key: "G",
+      name: "Statistiques système",
+      tests: [
+        [
+          "T-51",
+          "Ouvrir la page et regarder immédiatement",
+          "RAM et Disque affichent une valeur, CPU dit « Non disponible »",
+          "Volontaire. Le CPU se mesure par différence entre deux relevés : afficher un chiffre au premier instant reviendrait à l'inventer.",
+        ],
+        ["T-52", "Attendre trois à cinq secondes", "CPU affiche un pourcentage, Réseau affiche « Connecté »"],
+        ["T-53", "Observer trente secondes", "Les valeurs et les barres évoluent"],
+        ["T-54", "Vérifier la mise en page de la carte", "Les quatre tuiles tiennent sur une seule ligne"],
+        ["T-55", "Comparer Disque à l'explorateur Windows", "Cohérent avec l'espace libre réel de C:"],
+        ["T-56", "Aller sur un autre onglet une minute, revenir", "Le relevé reprend : le polling s'arrête quand l'onglet est caché"],
+        ["T-57", "Couper le Wi-Fi, attendre une trentaine de secondes", "Réseau passe à « Hors ligne », le point change de couleur"],
+        ["T-58", "Passer stats.enabled à false", "La carte disparaît entièrement, elle ne reste pas à « Non disponible »"],
+      ],
+    },
+    {
+      key: "H",
+      name: "Note du jour",
+      tests: [
+        ["T-59", "Regarder la citation", "Aucun pavé gris derrière le texte"],
+        ["T-60", "Cliquer le crayon", "Saisie native pré-remplie avec la note courante"],
+        ["T-61", "Saisir un texte et valider", "La carte se met à jour immédiatement, sans reconstruire la page"],
+        ["T-62", "Rouvrir le crayon puis appuyer sur Échap", "Rien ne change"],
+        ["T-63", "Saisir plus de 280 caractères", "Message de validation bloquant"],
+        ["T-64", "Redémarrer VS Code", "La note est conservée"],
+        ["T-65", "Changer userName", "La signature sous la citation suit les nouvelles initiales"],
+      ],
+    },
+    {
+      key: "I",
+      name: "Météo",
+      intro: "Activer d'abord brandMyStudio.weather.enabled. C'est le seul appel réseau de l'extension, et il part côté extension, jamais du webview.",
+      tests: [
+        ["T-66", "Activer le réglage", "La carte apparaît « Non disponible » puis se remplit en une à deux secondes"],
+        ["T-67", "Regarder l'icône", "Une vraie icône météo — soleil, nuage, pluie — pas un nuage générique"],
+        ["T-68", "Vérifier le titre de la carte", "« Météo · Lyon »"],
+        ["T-69", "Passer weather.city à « Bordeaux »", "Ville et température changent"],
+        ["T-70", "Passer weather.city à « Zzzzz »", "« Non disponible », aucune notification d'erreur"],
+        [
+          "T-71",
+          "Couper le Wi-Fi puis recharger la page",
+          "« Non disponible », et le reste de la page s'affiche normalement",
+          "La règle transverse du projet : un service secondaire en échec ne doit jamais empêcher la page de s'afficher.",
+        ],
+        ["T-72", "Rouvrir la page dans les trente minutes", "Réponse immédiate, servie par le cache"],
+      ],
+    },
+    {
+      key: "J",
+      name: "Presets et personnalisation",
+      intro: "Le cœur de la refonte : l'identité visuelle est une donnée, plus du code. Aucun de ces tests ne demande de toucher au CSS.",
+      tests: [
+        ["T-73", "Passer preset à « slate »", "Bascule en bleu ardoise, sans image de fond, sans rouvrir l'onglet"],
+        ["T-74", "Passer preset à « vscode »", "La page emprunte les couleurs du thème de l'éditeur"],
+        ["T-75", "Avec vscode, passer VS Code en thème clair", "La page devient claire et reste lisible"],
+        ["T-76", "Revenir à preset « neon »", "Retour à l'identité violette avec image"],
+        ["T-77", "Mettre un nom de preset inexistant", "Repli silencieux sur neon, la page s'affiche"],
+        ["T-78", "Surcharger palette.primary avec #00E5A0", "Liens, icônes d'outils et contour de focus passent au vert"],
+        ["T-79", "Surcharger palette.primary avec url(http://x)", "Valeur ignorée, la couleur du preset est conservée"],
+        ["T-80", "Surcharger labels.cards.projects", "Ce titre de carte change, les autres restent"],
+        ["T-81", "Surcharger labels.welcome et labels.nameDecoration", "Le bandeau suit"],
+        ["T-82", "Passer background.veil.top à 0.8", "Le haut de l'image s'assombrit nettement"],
+        ["T-83", "Passer background.enabled à false", "Fond plat issu de la palette, page toujours lisible"],
+        ["T-84", "Mettre background.image à backgrounds/neon.webp", "Fonctionne : le chemin est relatif à media/"],
+        [
+          "T-85",
+          "Pointer background.image vers une image hors du dépôt, puis fermer et rouvrir l'onglet",
+          "L'image s'affiche",
+          "Le rafraîchissement ne suffit pas. L'autorisation d'accès au dossier se pose à la création du panneau : sans réouverture, l'image reste absente. Ce n'est pas un défaut.",
+        ],
+        ["T-86", "Copier slate.json en test.json, changer l'id et quelques couleurs", "Le fichier est en place"],
+        ["T-87", "Lancer npm run build:presets", "Le thème est généré et package.json mis à jour"],
+        ["T-88", "Mettre un id différent du nom de fichier, relancer le script", "Le script échoue avec un message explicite"],
+        ["T-89", "Réinstaller le .vsix et activer preset « test »", "La nouvelle identité s'applique"],
+      ],
+    },
+    {
+      key: "K",
+      name: "Thème de fenêtre",
+      tests: [
+        ["T-90", "Ouvrir le sélecteur de thème (Ctrl+K Ctrl+T)", "« BrandMyStudio Neon » et « BrandMyStudio Slate » sont proposés"],
+        ["T-91", "Choisir Neon", "Barres d'activité, de titre et d'état teintées violet"],
+        ["T-92", "Regarder l'onglet actif", "Trait magenta au-dessus"],
+        ["T-93", "Ouvrir un fichier de code", "Coloration syntaxique intacte : c'est la chaîne d'héritage embarquée qui la garantit"],
+        ["T-94", "Regarder la jonction entre l'onglet actif et l'éditeur", "Aucune couture horizontale"],
+        ["T-95", "Choisir Slate", "Même structure, en bleu"],
+        ["T-96", "Revenir à Dark Modern", "Aucun résidu : l'extension n'impose jamais son thème"],
+      ],
+    },
+    {
+      key: "L",
+      name: "Adaptatif, clavier, robustesse",
+      tests: [
+        ["T-97", "Rétrécir la fenêtre progressivement", "Trois colonnes, puis deux vers 1180 px, puis une vers 820 px"],
+        ["T-98", "Vérifier à chaque largeur", "Aucune barre de défilement horizontale"],
+        ["T-99", "Observer les chemins longs en fenêtre étroite", "Tronqués par des points de suspension, jamais débordants"],
+        ["T-100", "Parcourir toute la page au Tab", "Chaque élément cliquable reçoit un contour visible"],
+        ["T-101", "Continuer au Tab", "Les entrées grisées sont sautées"],
+        ["T-102", "Activer une entrée avec Entrée ou Espace", "Même effet qu'un clic"],
+        ["T-103", "Activer « Animations réduites » dans Windows", "Les transitions de survol disparaissent"],
+        ["T-104", "Ouvrir la page dans une colonne latérale étroite", "Une seule colonne, tout reste lisible"],
+      ],
+    },
+    {
+      key: "M",
+      name: "Sécurité",
+      intro:
+        "Deux avertissements de VS Code lui-même subsistent et ne nous concernent pas : « Unrecognized feature: local-network-access » et « An iframe which has both allow-scripts and allow-same-origin ». Leurs piles d'appel sont entièrement dans le code de l'éditeur.",
+      tests: [
+        ["T-105", "Ouvrir les DevTools du webview et filtrer sur csp", "Zéro violation"],
+        ["T-106", "Onglet Network des DevTools, recharger la page", "Aucune requête sortante depuis le webview : la météo part de l'extension"],
+        ["T-107", "Console, filtrer sur BrandMyStudio", "Aucune erreur en fonctionnement nominal"],
+      ],
+    },
+    {
+      key: "N",
+      name: "Packaging et mise à jour",
+      tests: [
+        ["T-108", "npm run typecheck", "Aucune erreur"],
+        ["T-109", "npm run package", "Le .vsix est produit ; seul l'avertissement repository subsiste"],
+        ["T-110", "Bumper version, repackager, réinstaller avec --force, recharger", "La nouvelle version est bien servie, pas celle du cache"],
+        ["T-111", "code --uninstall-extension jeanremy.brand-my-studio", "Désinstallation propre, plus d'onglet Accueil au démarrage"],
+      ],
+    },
+  ];
+
+  /* Le socle. Critère de sélection : si ce test échoue, soit la promesse
+     centrale de l'extension tombe, soit un principe du projet est violé, soit
+     l'éditeur lui-même est dégradé. Tout le reste est du confort mesurable
+     plus tard. */
+  const KEY = new Set([
+    "T-01", // la page s'ouvre seule — la promesse même
+    "T-06", // et ne s'invite pas dans les fenêtres de travail
+    "T-09", // la commande reste un point d'entrée fiable
+    "T-11", // elle survit au redémarrage : sans ça, ce n'est pas une page d'accueil
+    "T-12", // le bandeau est complet — il a déjà disparu une fois
+    "T-14", // la boucle settings → rafraîchissement fonctionne
+    "T-18", // la table d'actions atteint bien VS Code
+    "T-26", // les chemins sont expansés : la config est portable ou elle ne l'est pas
+    "T-28", // un chemin mort est grisé, pas une erreur
+    "T-30", // ouvrir un projet : l'usage principal
+    "T-32", // les icônes s'affichent — cassées deux fois par le passé
+    "T-43", // les récents s'alimentent
+    "T-45", // sans doublon : la dédup insensible à la casse tient
+    "T-51", // « Non disponible » plutôt qu'un chiffre inventé
+    "T-52", // le relevé démarre vraiment
+    "T-61", // patch ciblé, pas de reconstruction de page
+    "T-64", // la note persiste
+    "T-71", // hors ligne, la page s'affiche quand même — règle transverse
+    "T-73", // changer de preset fonctionne — tout l'intérêt de la refonte
+    "T-76", // et « neon » est toujours juste : le point jamais vérifié
+    "T-91", // le thème habille la fenêtre
+    "T-93", // sans casser la coloration syntaxique
+    "T-98", // aucun débordement horizontal — critère écrit du plan
+    "T-100", // le focus clavier reste visible
+    "T-105", // zéro violation CSP
+    "T-110", // le cycle de mise à jour sert bien la nouvelle version
+  ]);
+
+  const STORE = "bms-recette-v1";
+  const main = document.getElementById("main");
+  const nav = document.getElementById("nav");
+
+  let state = {};
+  try {
+    state = JSON.parse(localStorage.getItem(STORE) || "{}");
+  } catch (_) {
+    state = {};
+  }
+
+  function save() {
+    try {
+      localStorage.setItem(STORE, JSON.stringify(state));
+    } catch (_) {
+      /* mode privé ou stockage refusé : la session reste utilisable */
+    }
+  }
+
+  for (const section of SECTIONS) {
+    const first = section.tests[0][0];
+    const last = section.tests[section.tests.length - 1][0];
+
+    const el = document.createElement("section");
+    el.id = "s" + section.key;
+
+    const head = document.createElement("div");
+    head.className = "section__head";
+    head.innerHTML =
+      '<span class="section__key">' +
+      section.key +
+      '</span><h2></h2><span class="section__range">' +
+      first +
+      " – " +
+      last +
+      "</span>";
+    head.querySelector("h2").textContent = section.name;
+    el.appendChild(head);
+
+    if (section.intro) {
+      const note = document.createElement("p");
+      note.className = "note";
+      note.textContent = section.intro;
+      el.appendChild(note);
+    }
+
+    if (section.code) {
+      const pre = document.createElement("pre");
+      const code = document.createElement("code");
+      code.textContent = section.code;
+      pre.appendChild(code);
+      el.appendChild(pre);
+    }
+
+    const list = document.createElement("ol");
+    list.className = "tests";
+
+    for (const [id, action, expect, trap] of section.tests) {
+      const isKey = KEY.has(id);
+      const li = document.createElement("li");
+      li.className = "test" + (trap ? " test--trap" : "") + (isKey ? " test--key" : "");
+
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.id = id;
+      box.checked = Boolean(state[id]);
+      box.addEventListener("change", () => {
+        state[id] = box.checked;
+        save();
+        refresh();
+      });
+
+      const idLabel = document.createElement("label");
+      idLabel.className = "test__id";
+      idLabel.setAttribute("for", id);
+      idLabel.textContent = id;
+
+      const body = document.createElement("div");
+      body.className = "test__body";
+
+      const head = document.createElement("div");
+      head.className = "test__head";
+      const a = document.createElement("p");
+      a.className = "test__action";
+      a.textContent = action;
+      head.appendChild(a);
+      if (isKey) {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.textContent = "socle";
+        head.appendChild(chip);
+      }
+
+      const e = document.createElement("p");
+      e.className = "test__expect";
+      e.textContent = expect;
+      body.append(head, e);
+
+      li.append(box, idLabel, body);
+
+      if (trap) {
+        const t = document.createElement("p");
+        t.className = "trap";
+        const b = document.createElement("b");
+        b.textContent = "Faux positif — ";
+        t.append(b, document.createTextNode(trap));
+        li.appendChild(t);
+      }
+
+      list.appendChild(li);
+    }
+
+    el.appendChild(list);
+    main.appendChild(el);
+
+    const link = document.createElement("a");
+    link.href = "#s" + section.key;
+    link.dataset.section = section.key;
+    link.innerHTML =
+      '<span class="rail__key">' +
+      section.key +
+      '</span><span class="rail__name"></span><span class="rail__count"></span>';
+    link.querySelector(".rail__name").textContent = section.name;
+    nav.appendChild(link);
+  }
+
+  /* ------------------------------------------------------------------
+     Annexe : la procédure de création d'un thème. Ce ne sont pas des
+     tests — d'où l'absence de cases à cocher et un traitement visuel
+     distinct. Contenu autonome, repris de docs/presets.md.
+     ------------------------------------------------------------------ */
+  const proc = document.createElement("section");
+  proc.className = "proc";
+  proc.id = "sPROC";
+  proc.innerHTML = [
+    '<span class="proc__ribbon">Procédure — pas des tests</span>',
+    "<h2>Créer une identité visuelle</h2>",
+    '<p class="note">Un <b>preset</b> rassemble tout ce qui fait l\'apparence : palette de la page, image de fond, textes, et couleurs du chrome de VS Code. Un fichier, une identité. Ni <code>styles.css</code>, ni les JSON de <code>themes/</code> ne sont à toucher — ces derniers sont générés.</p>',
+
+    '<ol class="steps">',
+
+    '<li class="step"><span class="step__n">1</span><p class="step__title">Déposer l\'image</p>',
+    '<p class="step__body">Dans <code>media/backgrounds/ocean.webp</code>. WebP, environ 2560 × 1440, sous 400 Ko. Elle passe sous du texte et des cartes translucides : le tiers gauche doit rester sombre et calme, et aucun point focal ne doit tomber sous 45 % de hauteur, où les cartes la recouvrent. Un preset <b>sans</b> image est valide — mettre <code>"background": null</code> donne un fond plat issu de la palette, comme <code>slate</code>.</p></li>',
+
+    '<li class="step"><span class="step__n">2</span><p class="step__title">Écrire <code>presets/ocean.json</code></p>',
+    "<pre><code>{\n  \"$schema\": \"./preset.schema.json\",\n  \"id\": \"ocean\",\n  \"label\": \"Ocean\",\n  \"description\": \"Bleu profond, écume turquoise.\",\n  \"background\": \"backgrounds/ocean.webp\",\n  \"veil\": { \"top\": 0.25, \"middle\": 0.65, \"bottom\": 0.94 },\n  \"palette\": {\n    \"background\": \"#04121C\",\n    \"surface\":    \"rgba(6, 24, 38, 0.74)\",\n    \"border\":     \"rgba(60, 180, 220, 0.32)\",\n    \"text\":       \"#EAF6FB\",\n    \"textMuted\":  \"#9DB6C4\",\n    \"primary\":    \"#2FB6D9\",\n    \"secondary\":  \"#4FE3C1\",\n    \"tertiary\":   \"#3D7BFF\",\n    \"hover\":      \"rgba(47, 182, 217, 0.12)\"\n  },\n  \"chrome\": {\n    \"base\":         \"#0E1820\",\n    \"raised\":       \"#17242E\",\n    \"border\":       \"#22333F\",\n    \"text\":         \"#EAF6FB\",\n    \"textMuted\":    \"#7F94A1\",\n    \"accent\":       \"#2FB6D9\",\n    \"accentStrong\": \"#4FE3C1\"\n  }\n}</code></pre></li>",
+
+    '<li class="step"><span class="step__n">3</span><p class="step__title">Générer</p>',
+    '<pre><code>npm run build:presets</code></pre>',
+    '<p class="step__body">Écrit <code>themes/brandmystudio-ocean-color-theme.json</code>, l\'inscrit dans <code>contributes.themes</code>, et ajoute <code>ocean</code> à l\'énumération du réglage <code>preset</code>. <code>npm run build</code> et <code>npm run package</code> l\'appellent déjà.</p></li>',
+
+    '<li class="step"><span class="step__n">4</span><p class="step__title">Activer</p>',
+    '<pre><code>"brandMyStudio.preset": "ocean"</code></pre>',
+    '<p class="step__body">La page se rafraîchit sans rouvrir l\'onglet. Pour le chrome de la fenêtre : <code>Ctrl+K Ctrl+T</code> → « BrandMyStudio Ocean ».</p></li>',
+
+    "</ol>",
+
+    '<div class="callout"><b>Le piège —</b> le champ <code>id</code> doit être exactement le nom du fichier, sans extension. Le script s\'arrête avec un message explicite sinon.</div>',
+
+    "<h3>Les neuf couleurs</h3>",
+    '<p class="note">La feuille de style ne parle qu\'en <b>rôles</b>, jamais en noms de couleurs : c\'est pourquoi il y a neuf clés et non une palette ouverte.</p>',
+    '<div class="roles__wrap"><table class="roles"><thead><tr><th>Clé</th><th>Où ça se voit</th></tr></thead><tbody>',
+    "<tr><td>background</td><td>Fond de la page, et teinte du voile posé sur l'image</td></tr>",
+    "<tr><td>surface</td><td>Fond des cartes. Translucide s'il y a une image, sinon le fond transparaît</td></tr>",
+    "<tr><td>border</td><td>Bordures de cartes, séparateurs, contour des tuiles</td></tr>",
+    "<tr><td>text</td><td>Texte principal</td></tr>",
+    "<tr><td>textMuted</td><td>Chemins, dates, descriptions, mentions « Non disponible »</td></tr>",
+    "<tr><td>primary</td><td>Liens, icônes d'outils, badges, <b>et contour de focus clavier</b></td></tr>",
+    "<tr><td>secondary</td><td>Icônes de titre de carte, trait du monogramme, décoration de tagline</td></tr>",
+    "<tr><td>tertiary</td><td>Troisième teinte des dégradés : monogramme, barres de progression</td></tr>",
+    "<tr><td>hover</td><td>Fond des lignes survolées et des touches de raccourci</td></tr>",
+    "</tbody></table></div>",
+    '<p class="note"><code>primary</code> sert au contour de focus clavier : il doit rester visible sur <code>surface</code>, faute de quoi la navigation au clavier devient impraticable.</p>',
+    '<p class="note">Chaque valeur accepte un hex, <code>rgb(a)</code>, <code>hsl(a)</code>, <code>transparent</code>, ou <code>var(--vscode-*)</code> avec repli. Tout le reste est <b>ignoré en silence</b> et la valeur du preset est conservée : une chaîne arbitraire casserait le rendu sans le moindre message.</p>',
+
+    "<h3>Le voile</h3>",
+    '<p class="note">Trois opacités appliquées à <code>palette.background</code>, du haut vers le bas : <code>top</code> à 0 %, <code>middle</code> à 34 %, <code>bottom</code> à 62 %, puis opaque à 100 %. Baisser <code>top</code> fait ressortir l\'image derrière le prénom ; le monter protège la lisibilité. Le dégradé est composé côté extension, elle seule pouvant convertir la couleur de fond en <code>rgba</code>.</p>',
+
+    "<h3>Le chrome de la fenêtre</h3>",
+    '<p class="note">Huit couleurs, dont le script tire une cinquantaine d\'identifiants de thème VS Code. Le périmètre est volontairement étroit — barre d\'activité, barre de titre, barre d\'état, onglets, en-tête de groupe — et <code>editor.background</code> n\'est <b>jamais</b> touché. <code>"chrome": null</code> est valide : aucun thème de fenêtre n\'est alors généré.</p>',
+    '<p class="note"><code>editorBackground</code> (défaut <code>#1F1F1F</code>, celui de Dark Modern) ne sert qu\'à l\'onglet actif, qui doit s\'y fondre. Le changer sans changer de thème de base ferait apparaître une couture en haut de chaque fichier ouvert.</p>',
+
+    "<h3>Les textes</h3>",
+    '<p class="note">Tous les libellés sont surchargeables, par preset (clé <code>labels</code>) ou par réglages (<code>brandMyStudio.labels</code>), les réglages l\'emportant. Toute clé absente garde sa valeur par défaut.</p>',
+    "<pre><code>\"brandMyStudio.labels\": {\n  \"welcome\": \"Bonjour\",\n  \"nameDecoration\": \"🌊\",\n  \"cards\": { \"projects\": \"Chantiers\", \"recents\": \"Reprendre\" },\n  \"empty\": { \"recents\": \"Rien encore. Ouvrez un dossier.\" }\n}</code></pre>",
+    '<p class="note">Groupes disponibles : <code>cards</code>, <code>links</code>, <code>empty</code>, <code>stats</code>, plus <code>welcome</code>, <code>nameDecoration</code>, <code>taglineDecoration</code> et <code>missing</code>. Le prénom, la tagline et les badges ne sont pas des libellés : ils ont leurs propres réglages, parce qu\'ils décrivent la personne et non l\'habillage.</p>',
+
+    "<h3>Sans créer de preset</h3>",
+    '<p class="note">Pour un ajustement ponctuel, les réglages suffisent — ils se posent par-dessus le preset actif :</p>',
+    "<pre><code>\"brandMyStudio.preset\": \"neon\",\n\"brandMyStudio.palette\": { \"primary\": \"#00E5A0\" },\n\"brandMyStudio.background.image\": \"${userHome}/Images/fond.webp\",\n\"brandMyStudio.background.veil\": { \"top\": 0.4 }</code></pre>",
+    '<div class="callout"><b>Le second piège —</b> une image posée <b>hors</b> de l\'extension exige de fermer et rouvrir l\'onglet. L\'autorisation d\'accès au dossier se pose à la création du panneau : un simple rafraîchissement ne suffit pas, et l\'image reste absente. Ce n\'est pas un défaut.</div>',
+  ].join("");
+  main.appendChild(proc);
+
+  const procLink = document.createElement("div");
+  procLink.innerHTML =
+    '<p class="rail__divider">Annexe</p><a href="#sPROC"><span class="rail__key">◆</span><span class="rail__name">Créer une identité visuelle</span></a>';
+  nav.appendChild(procLink);
+
+  const outro = document.createElement("div");
+  outro.className = "outro";
+  outro.innerHTML =
+    "<h2>Hors périmètre</h2><ul>" +
+    "<li>L'action <code>refreshDashboard</code> existe dans la table mais n'a aucun bouton associé.</li>" +
+    "<li>L'action <code>openSettings</code> n'est atteignable qu'en cible d'un outil.</li>" +
+    "<li>Le champ <code>icon</code> du manifeste est absent faute de <code>media/icon.png</code> : l'extension apparaît sans vignette dans la liste.</li>" +
+    "</ul>";
+  main.appendChild(outro);
+
+  const total = SECTIONS.reduce((n, s) => n + s.tests.length, 0);
+
+  function refresh() {
+    // Sous filtre, les compteurs ne parlent que du socle : afficher « 3/9 »
+    // en face de deux tests visibles serait trompeur.
+    const onlyKey = document.body.classList.contains("only-key");
+    let done = 0;
+    let keyDone = 0;
+
+    for (const section of SECTIONS) {
+      const scope = onlyKey ? section.tests.filter(([id]) => KEY.has(id)) : section.tests;
+      const count = scope.filter(([id]) => state[id]).length;
+
+      done += section.tests.filter(([id]) => state[id]).length;
+      keyDone += section.tests.filter(([id]) => KEY.has(id) && state[id]).length;
+
+      const link = nav.querySelector('[data-section="' + section.key + '"]');
+      link.querySelector(".rail__count").textContent = count + "/" + scope.length;
+      link.dataset.complete = String(count === scope.length);
+    }
+
+    const shown = onlyKey ? keyDone : done;
+    const scale = onlyKey ? KEY.size : total;
+
+    document.getElementById("done").textContent = String(shown);
+    document.getElementById("total").textContent = "/ " + scale;
+    document.getElementById("pct").textContent = Math.round((shown / scale) * 100) + " %";
+    document.getElementById("fill").style.width = (shown / scale) * 100 + "%";
+    document.getElementById("keydone").textContent = String(keyDone);
+  }
+
+  document.getElementById("only").addEventListener("click", (event) => {
+    const on = document.body.classList.toggle("only-key");
+    event.currentTarget.setAttribute("aria-pressed", String(on));
+    event.currentTarget.textContent = on ? "Tous les tests" : "Socle seulement";
+    refresh();
+  });
+
+  document.getElementById("toggle").addEventListener("click", (event) => {
+    const on = document.body.classList.toggle("hide-done");
+    event.currentTarget.setAttribute("aria-pressed", String(on));
+    event.currentTarget.textContent = on ? "Afficher tous les tests" : "Masquer les tests validés";
+  });
+
+  document.getElementById("reset").addEventListener("click", () => {
+    state = {};
+    save();
+    for (const box of document.querySelectorAll(".test input")) box.checked = false;
+    refresh();
+  });
+
+  refresh();
+</script>
+</body>
+</html>
