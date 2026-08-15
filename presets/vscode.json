@@ -1,0 +1,22 @@
+{
+  "$schema": "./preset.schema.json",
+  "id": "vscode",
+  "label": "VS Code",
+  "description": "Emprunte ses couleurs au thème de l'éditeur actif. La page suit votre thème, clair ou sombre.",
+
+  "background": null,
+
+  "palette": {
+    "background": "var(--vscode-editor-background)",
+    "surface": "var(--vscode-editorWidget-background)",
+    "border": "var(--vscode-widget-border, rgba(128, 128, 128, 0.35))",
+    "text": "var(--vscode-foreground)",
+    "textMuted": "var(--vscode-descriptionForeground)",
+    "primary": "var(--vscode-textLink-foreground)",
+    "secondary": "var(--vscode-textLink-activeForeground)",
+    "tertiary": "var(--vscode-charts-blue, var(--vscode-textLink-foreground))",
+    "hover": "var(--vscode-list-hoverBackground)"
+  },
+
+  "chrome": null
+}

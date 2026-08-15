@@ -1,0 +1,17 @@
+**/*.map
+**/*.ts
+!**/*.d.ts
+src/**
+webview/**
+node_modules/**
+.git
+.gitignore
+.vscode/**
+*.vsix
+.DS_Store
+esbuild.js
+scripts/**
+**/tsconfig*.json
+PLAN.md
+CLAUDE.md
+docs/**

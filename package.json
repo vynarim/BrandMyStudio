@@ -1,0 +1,327 @@
+{
+  "name": "brand-my-studio",
+  "displayName": "BrandMyStudio",
+  "description": "Extension VS Code : page d'accueil personnalisée avec thème cyberpunk violet",
+  "version": "0.2.0",
+  "publisher": "jeanremy",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/vynarim/BrandMyStudio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/vynarim/BrandMyStudio/issues"
+  },
+  "engines": {
+    "vscode": "^1.132.0"
+  },
+  "categories": [
+    "Themes"
+  ],
+  "keywords": [
+    "welcome",
+    "startup",
+    "branding",
+    "theme"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./dist/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "brandMyStudio.openWelcomePage",
+        "title": "Ouvrir la page d'accueil",
+        "category": "BrandMyStudio"
+      }
+    ],
+    "themes": [
+      {
+        "label": "BrandMyStudio Neon",
+        "uiTheme": "vs-dark",
+        "path": "./themes/brandmystudio-neon-color-theme.json"
+      },
+      {
+        "label": "BrandMyStudio Slate",
+        "uiTheme": "vs-dark",
+        "path": "./themes/brandmystudio-slate-color-theme.json"
+      }
+    ],
+    "configuration": {
+      "title": "BrandMyStudio",
+      "properties": {
+        "brandMyStudio.openOnStartup": {
+          "type": "boolean",
+          "default": true,
+          "description": "Ouvrir la page d'accueil au démarrage"
+        },
+        "brandMyStudio.onlyWhenNoFolder": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher la page d'accueil seulement si aucun dossier n'est ouvert"
+        },
+        "brandMyStudio.preset": {
+          "type": "string",
+          "default": "neon",
+          "markdownDescription": "Identité visuelle : palette, image de fond et libellés. Voir `docs/presets.md` pour en créer une.",
+          "enum": [
+            "neon",
+            "slate",
+            "vscode"
+          ],
+          "enumDescriptions": [
+            "Ville cyberpunk nocturne, violet et magenta.",
+            "Bleu ardoise sobre, sans image de fond. Preset de démonstration : il prouve qu'un thème tient sans photo.",
+            "Emprunte ses couleurs au thème de l'éditeur actif. La page suit votre thème, clair ou sombre."
+          ]
+        },
+        "brandMyStudio.palette": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Surcharges ponctuelles des couleurs du preset. Hex, `rgb(a)`, `hsl(a)` ou `var(--vscode-*)`. Toute valeur non reconnue est ignorée.",
+          "additionalProperties": false,
+          "properties": {
+            "background": {
+              "type": "string",
+              "description": "Fond de la page."
+            },
+            "surface": {
+              "type": "string",
+              "description": "Fond des cartes."
+            },
+            "border": {
+              "type": "string",
+              "description": "Bordures et séparateurs."
+            },
+            "text": {
+              "type": "string"
+            },
+            "textMuted": {
+              "type": "string",
+              "description": "Texte secondaire."
+            },
+            "primary": {
+              "type": "string",
+              "description": "Accent principal."
+            },
+            "secondary": {
+              "type": "string",
+              "description": "Accent secondaire."
+            },
+            "tertiary": {
+              "type": "string",
+              "description": "Troisième accent."
+            },
+            "hover": {
+              "type": "string",
+              "description": "Fond des lignes survolées."
+            }
+          }
+        },
+        "brandMyStudio.labels": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Surcharges de textes. Toute clé absente garde le libellé du preset.",
+          "additionalProperties": true
+        },
+        "brandMyStudio.background.image": {
+          "type": "string",
+          "default": "",
+          "markdownDescription": "Image de fond, prioritaire sur celle du preset. Chemin absolu, `~` ou `${userHome}`, ou chemin relatif à `media/`."
+        },
+        "brandMyStudio.background.veil": {
+          "type": "object",
+          "default": {},
+          "markdownDescription": "Opacités du voile posé sur l'image, de 0 à 1, du haut vers le bas.",
+          "additionalProperties": false,
+          "properties": {
+            "top": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "middle": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "bottom": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "brandMyStudio.background.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Afficher l'image de fond personnalisée"
+        },
+        "brandMyStudio.stats.enabled": {
+          "type": "boolean",
+          "default": true,
+          "markdownDescription": "Afficher la carte « Statistiques système ». Relevé toutes les 3 s, uniquement quand l'onglet est visible."
+        },
+        "brandMyStudio.weather.enabled": {
+          "type": "boolean",
+          "default": false,
+          "markdownDescription": "Afficher la carte « Météo ». Désactivée par défaut : elle interroge api.open-meteo.com."
+        },
+        "brandMyStudio.weather.city": {
+          "type": "string",
+          "default": "Lyon",
+          "description": "Ville utilisée pour la météo. Géocodée une seule fois, puis mise en cache."
+        },
+        "brandMyStudio.recents.max": {
+          "type": "number",
+          "default": 5,
+          "minimum": 1,
+          "maximum": 20,
+          "markdownDescription": "Nombre d'espaces de travail affichés dans « Récents »."
+        },
+        "brandMyStudio.userName": {
+          "type": "string",
+          "default": "",
+          "description": "Prénom affiché sur la page. Vide : le nom de la session Windows."
+        },
+        "brandMyStudio.tagline": {
+          "type": "string",
+          "default": "Bon code, beaux projets !",
+          "description": "Phrase affichée sous le prénom. Vide : la ligne est masquée."
+        },
+        "brandMyStudio.badges": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "default": [
+            "Développeur",
+            "Power Platform",
+            "Cloud & DevOps"
+          ],
+          "description": "Étiquettes affichées sous la tagline."
+        },
+        "brandMyStudio.projects": {
+          "type": "array",
+          "default": [],
+          "markdownDescription": "Projets épinglés. `~` et `${userHome}` sont expansés dans les chemins.",
+          "items": {
+            "type": "object",
+            "required": [
+              "path"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "description": "Nom affiché. Vide : le dernier segment du chemin."
+              },
+              "path": {
+                "type": "string",
+                "description": "Chemin du dossier à ouvrir."
+              }
+            }
+          }
+        },
+        "brandMyStudio.tools": {
+          "type": "array",
+          "markdownDescription": "Entrées de la carte « Outils & services ».",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "title",
+              "target"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "Identifiant interne, doit être unique."
+              },
+              "title": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string",
+                "markdownDescription": "Nom de codicon (`settings-gear`), ou fichier de `media/icons` si la valeur finit par `.svg`."
+              },
+              "target": {
+                "type": "string",
+                "markdownDescription": "`command:<id>`, `url:<https://…>` ou `uri:<…>`."
+              },
+              "extensionId": {
+                "type": "string",
+                "markdownDescription": "Si renseigné, l'entrée est grisée quand cette extension n'est pas installée."
+              },
+              "enabled": {
+                "type": "boolean",
+                "default": true
+              }
+            }
+          },
+          "default": [
+            {
+              "id": "vscode-settings",
+              "title": "VS Code Settings",
+              "description": "Personnaliser l'environnement",
+              "icon": "settings-gear",
+              "target": "command:workbench.action.openSettings"
+            },
+            {
+              "id": "source-control",
+              "title": "Git & GitHub",
+              "description": "Repos, branches, pull requests",
+              "icon": "repo.svg",
+              "target": "command:workbench.view.scm"
+            },
+            {
+              "id": "power-platform",
+              "title": "Power Platform",
+              "description": "Power Apps, Flow, Dataverse",
+              "icon": "automation.svg",
+              "target": "url:https://make.powerapps.com"
+            },
+            {
+              "id": "azure-devops",
+              "title": "Azure DevOps",
+              "description": "Pipelines, Boards, Repos",
+              "icon": "cloud.svg",
+              "target": "url:https://dev.azure.com"
+            },
+            {
+              "id": "extensions",
+              "title": "Extensions",
+              "description": "Installer et gérer les extensions",
+              "icon": "tool-generic.svg",
+              "target": "command:workbench.view.extensions"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run build:release",
+    "build": "node scripts/build-presets.js && node esbuild.js",
+    "build:release": "node scripts/build-presets.js && node esbuild.js --release",
+    "watch": "node esbuild.js --watch",
+    "typecheck": "tsc -p src && tsc -p webview",
+    "package": "vsce package",
+    "build:presets": "node scripts/build-presets.js"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "@vscode/vsce-sign": true
+  },
+  "devDependencies": {
+    "@types/node": "^20.10.0",
+    "@types/vscode": "^1.125.0",
+    "@vscode/codicons": "^0.0.46-24",
+    "@vscode/vsce": "^3.2.0",
+    "esbuild": "^0.25.0",
+    "typescript": "^5.3.0"
+  }
+}

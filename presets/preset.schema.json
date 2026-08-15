@@ -1,0 +1,83 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Preset BrandMyStudio",
+  "description": "Une identité visuelle complète : palette du webview, image de fond, couleurs du chrome VS Code.",
+  "type": "object",
+  "required": ["id", "label", "palette"],
+  "additionalProperties": false,
+  "properties": {
+    "$schema": { "type": "string" },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Identifiant. Doit être le nom du fichier, sans extension."
+    },
+    "label": { "type": "string", "description": "Nom affiché dans les settings." },
+    "description": { "type": "string" },
+    "background": {
+      "type": ["string", "null"],
+      "description": "Chemin relatif à media/, ou null pour un fond plat issu de la palette."
+    },
+    "veil": {
+      "type": "object",
+      "description": "Opacités du voile posé sur l'image, du haut vers le bas. Ignoré sans image.",
+      "additionalProperties": false,
+      "properties": {
+        "top": { "type": "number", "minimum": 0, "maximum": 1 },
+        "middle": { "type": "number", "minimum": 0, "maximum": 1 },
+        "bottom": { "type": "number", "minimum": 0, "maximum": 1 }
+      }
+    },
+    "palette": {
+      "type": "object",
+      "description": "Couleurs du webview. Hex, rgb(a), hsl(a) ou var(--vscode-*).",
+      "additionalProperties": false,
+      "required": [
+        "background",
+        "surface",
+        "border",
+        "text",
+        "textMuted",
+        "primary",
+        "secondary",
+        "tertiary",
+        "hover"
+      ],
+      "properties": {
+        "background": { "type": "string", "description": "Fond de la page." },
+        "surface": { "type": "string", "description": "Fond des cartes. Translucide si image." },
+        "border": { "type": "string", "description": "Bordures et séparateurs." },
+        "text": { "type": "string" },
+        "textMuted": { "type": "string", "description": "Texte secondaire, chemins, dates." },
+        "primary": { "type": "string", "description": "Accent principal : liens, icônes, focus." },
+        "secondary": { "type": "string", "description": "Accent secondaire : titres de cartes." },
+        "tertiary": { "type": "string", "description": "Troisième accent : dégradés de barres." },
+        "hover": { "type": "string", "description": "Fond des lignes survolées." }
+      }
+    },
+    "chrome": {
+      "type": ["object", "null"],
+      "description": "Couleurs du thème de fenêtre VS Code. null : aucun thème n'est généré pour ce preset.",
+      "additionalProperties": false,
+      "required": ["base", "raised", "border", "text", "textMuted", "accent", "accentStrong"],
+      "properties": {
+        "base": { "type": "string", "description": "Barre d'activité, barre d'état, barre de titre." },
+        "raised": { "type": "string", "description": "Élément actif ou survolé." },
+        "border": { "type": "string" },
+        "text": { "type": "string" },
+        "textMuted": { "type": "string" },
+        "accent": { "type": "string", "description": "Focus, badges, statut distant." },
+        "accentStrong": { "type": "string", "description": "Trait sous l'onglet actif." },
+        "editorBackground": {
+          "type": "string",
+          "description": "Fond de l'éditeur du thème de base. L'onglet actif s'y fond. Défaut : #1F1F1F (Dark Modern)."
+        }
+      }
+    },
+    "labels": {
+      "type": "object",
+      "description": "Surcharges de libellés. Toute clé absente garde le texte par défaut.",
+      "additionalProperties": true
+    }
+  }
+}

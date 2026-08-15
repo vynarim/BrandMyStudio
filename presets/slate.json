@@ -1,0 +1,31 @@
+{
+  "$schema": "./preset.schema.json",
+  "id": "slate",
+  "label": "Slate",
+  "description": "Bleu ardoise sobre, sans image de fond. Preset de démonstration : il prouve qu'un thème tient sans photo.",
+
+  "background": null,
+
+  "palette": {
+    "background": "#0F131A",
+    "surface": "rgba(28, 35, 46, 0.78)",
+    "border": "rgba(120, 150, 190, 0.28)",
+    "text": "#E6EDF6",
+    "textMuted": "#93A2B5",
+    "primary": "#4C9AFF",
+    "secondary": "#38BDB0",
+    "tertiary": "#8B93FF",
+    "hover": "rgba(76, 154, 255, 0.12)"
+  },
+
+  "chrome": {
+    "base": "#151A22",
+    "raised": "#1F2733",
+    "border": "#2A3340",
+    "text": "#E6EDF6",
+    "textMuted": "#7C8A9C",
+    "accent": "#4C9AFF",
+    "accentStrong": "#38BDB0",
+    "editorBackground": "#1F1F1F"
+  }
+}

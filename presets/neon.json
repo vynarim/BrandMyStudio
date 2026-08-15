@@ -1,0 +1,33 @@
+{
+  "$schema": "./preset.schema.json",
+  "id": "neon",
+  "label": "Neon",
+  "description": "Ville cyberpunk nocturne, violet et magenta.",
+
+  "background": "backgrounds/neon.webp",
+
+  "veil": { "top": 0.22, "middle": 0.62, "bottom": 0.93 },
+
+  "palette": {
+    "background": "#070711",
+    "surface": "rgba(8, 7, 25, 0.72)",
+    "border": "rgba(160, 80, 255, 0.35)",
+    "text": "#F2F0FF",
+    "textMuted": "#AFA9C7",
+    "primary": "#9B4DFF",
+    "secondary": "#FF2BD6",
+    "tertiary": "#268CFF",
+    "hover": "rgba(155, 77, 255, 0.12)"
+  },
+
+  "chrome": {
+    "base": "#17121F",
+    "raised": "#221A31",
+    "border": "#2E2440",
+    "text": "#F2F0FF",
+    "textMuted": "#8B84A3",
+    "accent": "#9B4DFF",
+    "accentStrong": "#FF2BD6",
+    "editorBackground": "#1F1F1F"
+  }
+}
