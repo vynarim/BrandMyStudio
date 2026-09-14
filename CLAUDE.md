@@ -188,3 +188,7 @@ themes/  <généré> + base/  (copie MIT de VS Code, ne pas modifier)
 - Travail directement sur `main`.
 - Bumper `version` du manifeste à chaque `.vsix` livré — réinstaller la même version laisse VS Code
   servir l'ancienne depuis son cache.
+
+## Bandeau skills
+À CHAQUE réponse, afficher **à la toute fin** (dernier élément du message, jamais au début ni pendant la réflexion) ce bandeau, une ligne par origine :
+> 🧰 **claude-utils** : /audit · /deploy · /doc · /eco · /garde-fou · /kit-sync · /perms · /reprise · /ship · /test · /update-plugins
